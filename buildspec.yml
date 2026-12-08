@@ -1,1 +1,36 @@
+version: 0.2
 
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+    commands:
+      - echo "Installing application dependencies"
+      - python -m pip install --upgrade pip
+      - python -m pip install -r requirements.txt
+
+  pre_build:
+    commands:
+      - echo "Preparing application for testing"
+      - chmod +x scripts/*.sh
+
+  build:
+    commands:
+      - echo "Running unit tests"
+      - python -m pytest tests/ -v
+
+  post_build:
+    commands:
+      - echo "Preparing deployment artifacts"
+      - mkdir -p output
+      - cp app.py requirements.txt appspec.yml output/
+      - cp -r scripts output/
+      - echo "Build completed successfully"
+
+artifacts:
+  files:
+    - app.py
+    - requirements.txt
+    - appspec.yml
+    - scripts/**/*
+  discard-paths: no
